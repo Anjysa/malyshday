@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Первый год" />
+  <meta name="theme-color" content="#0F3D30" />
+  <title>Первый год: офлайн дневник малыша</title>
+  <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F3D30'/%3E%3Ctext x='256' y='320' font-size='220' text-anchor='middle'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <section id="screen-onboarding" class="screen hidden">
+      <div class="onboard-wrap">
+        <h1 class="accent-title" data-i18n="onboard_welcome">Добро пожаловать!</h1>
+        <p class="muted-text" data-i18n="onboard_subtitle">Заполните стартовые данные малыша, чтобы дневник правильно считал возраст и прибавки. Всё хранится только в вашем телефоне.</p>
+        <div class="card">
+          <label class="field">
+            <span data-i18n="baby_name_label">Имя малыша</span>
+            <input type="text" id="ob-name" />
+          </label>
+          <label class="field">
+            <span data-i18n="birth_date_input">Дата рождения (ДД.ММ.ГГГГ)</span>
+            <input type="text" id="ob-birth" inputmode="numeric" maxlength="10" placeholder="01.09.2026" />
+          </label>
+          <div class="row-gap">
+            <label class="field flex-1">
+              <span data-i18n="onboard_birth_weight">Вес при рождении (г)</span>
+              <input type="number" id="ob-weight" inputmode="numeric" />
+            </label>
+            <label class="field flex-1">
+              <span data-i18n="onboard_birth_height">Рост (см)</span>
+              <input type="number" id="ob-height" inputmode="numeric" />
+            </label>
+          </div>
+          <label class="switch-row">
+            <div>
+              <strong data-i18n="premature_mode">Режим торопыжки</strong>
+              <div class="small-muted" data-i18n="premature_hint">Если малыш родился раньше срока</div>
+            </div>
+            <input type="checkbox" id="ob-premature" />
+          </label>
+          <label class="field hidden" id="ob-weeks-wrap">
+            <span data-i18n="gestation_weeks_label">Срок рождения (недель)</span>
+            <input type="number" id="ob-weeks" inputmode="numeric" min="22" max="37" placeholder="34" />
+          </label>
+        </div>
+        <div id="ob-error" class="error-text hidden"></div>
+        <button id="ob-submit" class="btn btn-primary btn-lg" data-i18n="onboard_start_btn">Начать вести дневник</button>
+      </div>
+    </section>
+
+    <main id="main-content" class="main-content hidden">
+      <section id="tab-today" class="tab-view">
+        <div class="hero-card">
+          <div class="hero-moon">🌙</div>
+          <h2 id="hero-name">Малыш</h2>
+          <div id="hero-birth" class="hero-sub">Дата рождения: —</div>
+          <div id="hero-ages" class="age-grid"></div>
+        </div>
+
+        <div id="today-meds-card" class="card hidden">
+          <h3 class="card-title" data-i18n="meds_today_title">Витамины и препараты на сегодня</h3>
+          <div id="today-meds-list" class="chip-wrap"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="section_feeding_care">Питание и уход</h3>
+          <div id="breast-turn-hint" class="turn-hint hidden"></div>
+
+          <div id="active-breast-box" class="timer-banner timer-purple hidden">
+            <div>
+              <div id="active-breast-label" class="timer-title">Кормление левой грудью</div>
+              <div id="active-breast-clock" class="timer-clock">00:00</div>
+            </div>
+            <button id="btn-finish-breast" class="btn btn-primary" data-i18n="btn_finish">Завершить</button>
+          </div>
+
+          <div id="active-sleep-box" class="timer-banner timer-emerald hidden">
+            <div>
+              <div class="timer-title">😴 <span data-i18n="baby_sleeping">Малыш спит</span></div>
+              <div id="active-sleep-clock" class="timer-clock">00:00</div>
+            </div>
+            <button id="btn-finish-sleep" class="btn btn-primary" data-i18n="btn_woke_up">Проснулся</button>
+          </div>
+
+          <div class="row-gap mt-8">
+            <button id="btn-left-breast" class="btn btn-outline flex-1" data-i18n="breast_left">Левая грудь</button>
+            <button id="btn-right-breast" class="btn btn-outline flex-1" data-i18n="breast_right">Правая грудь</button>
+          </div>
+          <div class="row-gap mt-8">
+            <button id="btn-bottle" class="btn btn-primary flex-1">🍼 <span data-i18n="btn_bottle">Бутылочка</span></button>
+            <button id="btn-solid" class="btn btn-purple flex-1 btn-compact">🥄 <span data-i18n="btn_solid_food">Знакомство с едой</span></button>
+          </div>
+          <div class="row-gap-sm mt-8">
+            <button id="btn-diaper" class="btn btn-outline flex-1 btn-compact">🧷 <span data-i18n="btn_diaper_short">Подгуз</span></button>
+            <button id="btn-spitup" class="btn btn-outline flex-1 btn-compact">🤢 <span data-i18n="btn_spitup_short">Срыг</span></button>
+            <button id="btn-sleep" class="btn btn-outline flex-1 btn-compact">😴 <span data-i18n="btn_sleep_short">Сон</span></button>
+          </div>
+        </div>
+
+        <div id="recent-header" class="section-label">Последние записи (нажмите для правки)</div>
+        <div id="recent-list" class="stack-list"></div>
+      </section>
+      <section id="tab-history" class="tab-view hidden">
+        <div class="period-bar">
+          <div id="period-tabs" class="period-tabs">
+            <button class="period-chip active" data-period="0" data-i18n="period_today">Сегодня</button>
+            <button class="period-chip" data-period="1" data-i18n="period_yesterday">Вчера</button>
+            <button class="period-chip" data-period="2" data-i18n="period_week">Неделя</button>
+            <button class="period-chip" data-period="3" data-i18n="period_month">Месяц</button>
+            <button class="period-chip" data-period="4" data-i18n="period_all">Всё</button>
+          </div>
+          <button id="btn-6am-help" class="help-circle" aria-label="?">?</button>
+        </div>
+
+        <div class="hero-card stat-card">
+          <div class="stat-grid">
+            <div><span data-i18n="stat_feeding">Питание</span><strong id="stat-feed">0</strong></div>
+            <div><span data-i18n="stat_diapers">Подгузники</span><strong id="stat-diaper">0</strong></div>
+            <div><span data-i18n="stat_spitup">Срыгивания</span><strong id="stat-spit">0</strong></div>
+            <div><span data-i18n="stat_meds">Препараты</span><strong id="stat-meds">0</strong></div>
+          </div>
+          <hr class="divider-light" />
+          <div id="stat-sleep-line" class="stat-line">😴 Суммарный сон: 0 мин. (0)</div>
+          <div id="stat-bottle-line" class="stat-line hidden"></div>
+        </div>
+
+        <div id="history-day-view"></div>
+        <div id="history-archive-view" class="hidden">
+          <div id="history-cat-chips" class="chip-wrap mb-8"></div>
+          <div id="history-grouped-list" class="stack-list"></div>
+        </div>
+      </section>
+
+      <section id="tab-growth" class="tab-view hidden">
+        <div class="hero-card">
+          <div class="row-gap">
+            <div class="flex-1">
+              <div class="hero-sub" data-i18n="current_weight">Текущий вес</div>
+              <div id="growth-cur-weight" class="big-val">Нет данных</div>
+              <div id="growth-gain-weight" class="hero-sub"></div>
+            </div>
+            <div class="flex-1">
+              <div class="hero-sub" data-i18n="current_height">Текущий рост</div>
+              <div id="growth-cur-height" class="big-val">Нет данных</div>
+              <div id="growth-gain-height" class="hero-sub"></div>
+            </div>
+          </div>
+          <button id="btn-add-growth" class="btn btn-primary btn-full mt-12" data-i18n="btn_add_measurement">+ Добавить замер</button>
+        </div>
+        <div id="growth-list-title" class="section-label hidden" data-i18n="growth_history_title">История замеров (нажмите для правки)</div>
+        <div id="growth-list" class="stack-list"></div>
+      </section>
+
+      <section id="tab-profile" class="tab-view hidden">
+        <h2 class="accent-title" data-i18n="profile_title">Профиль малыша</h2>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="appearance_section">Оформление и язык</h3>
+          <div class="chip-wrap" id="theme-chips">
+            <button class="filter-chip" data-theme="0" data-i18n="theme_system">Системная</button>
+            <button class="filter-chip" data-theme="1" data-i18n="theme_light">Светлая</button>
+            <button class="filter-chip" data-theme="2" data-i18n="theme_dark">Темная</button>
+          </div>
+          <hr class="divider-card" />
+          <div class="field-label-sm" data-i18n="language_label">Язык приложения</div>
+          <div class="chip-wrap" id="lang-chips">
+            <button class="filter-chip active" data-lang="ru">🇷🇺 Русский</button>
+          </div>
+          <div class="small-muted mt-6" data-i18n="language_soon_hint">Скоро: Татарский, а возможно и другие языки народов России и мира</div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="baby_data_section">Данные малыша</h3>
+          <label class="field">
+            <span data-i18n="baby_name_label">Имя малыша</span>
+            <input type="text" id="prof-name" />
+          </label>
+          <label class="field">
+            <span data-i18n="birth_date_input">Дата рождения (ДД.ММ.ГГГГ)</span>
+            <input type="text" id="prof-birth" inputmode="numeric" maxlength="10" />
+          </label>
+          <label class="switch-row">
+            <span data-i18n="premature_mode">Режим торопыжки</span>
+            <input type="checkbox" id="prof-premature" />
+          </label>
+          <label class="field hidden" id="prof-weeks-wrap">
+            <span data-i18n="gestation_weeks_label">Срок рождения (недель)</span>
+            <input type="number" id="prof-weeks" inputmode="numeric" min="22" max="37" />
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h3 class="card-title" data-i18n="cat_meds">Витамины и препараты</h3>
+            <button id="btn-add-med" class="btn btn-primary btn-compact" data-i18n="btn_add_short">+ Добавить</button>
+          </div>
+          <div id="prof-meds-list" class="chip-wrap mt-8"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="doctor_notes_title">📝 Заметки и вопросы врачу</h3>
+          <div id="prof-notes-list" class="stack-list mb-8"></div>
+          <div class="row-gap">
+            <input type="text" id="prof-new-note" class="flex-1" placeholder="Новая заметка..." />
+            <button id="btn-add-note" class="btn btn-primary btn-square">+</button>
+          </div>
+        </div>
+
+        <button id="btn-save-profile" class="btn btn-primary btn-full btn-lg" data-i18n="save_profile_btn">Сохранить профиль</button>
+        <div id="prof-status" class="status-msg hidden"></div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="report_backup_section">Отчет врачу и резервная копия</h3>
+          <div class="storage-badge" data-i18n="storage_protected_badge">🔒 Хранилище защищено от очистки кэша (IndexedDB + Persistent)</div>
+          <button id="btn-share-report" class="btn btn-outline btn-full mb-8" data-i18n="send_doctor_report">📤 Отправить сводку врачу</button>
+          <button id="btn-autobackup" class="btn btn-outline btn-full mb-8" data-i18n="backup_restore">♻️ Восстановить из ежедневного автобэкапа</button>
+          <button id="btn-export-json" class="btn btn-outline btn-full mb-8" data-i18n="backup_export">💾 Сохранить бэкап в файл (.json)</button>
+          <label class="btn btn-outline btn-full file-btn">
+            <span data-i18n="backup_import">📂 Восстановить из файла (.json)</span>
+            <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+          </label>
+        </div>
+
+        <button id="btn-about-app" class="btn btn-outline btn-full mt-4" data-i18n="about_app">ℹ️ О приложении</button>
+      </section>
+    </main>
+
+    <nav id="bottom-nav" class="bottom-nav hidden">
+      <button class="nav-item active" data-tab="today">🏠 <span data-i18n="nav_today">Главная</span></button>
+      <button class="nav-item" data-tab="history">📖 <span data-i18n="nav_history">История</span></button>
+      <button class="nav-item" data-tab="growth">📈 <span data-i18n="nav_growth">Рост/вес</span></button>
+      <button class="nav-item" data-tab="profile">⚙️ <span data-i18n="nav_profile">Профиль</span></button>
+    </nav>
+
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal-box" id="modal-box">
+        <h3 id="modal-title" class="modal-title"></h3>
+        <div id="modal-body" class="modal-body"></div>
+        <div id="modal-actions" class="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+  <script src="./locales/ru.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
