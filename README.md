@@ -6,7 +6,7 @@
 * **Полная приватность** — без серверов, аккаунтов, аналитики и рекламы. Все данные хранятся только на вашем устройстве (`IndexedDB`).
 * **Совместимость с Android** — резервные копии `.json` легко переносятся между нативной версией для Android (RuStore) и веб-версией.
 
-👉 **[Открыть веб-дневник](https://anjysa.github.io/malyshday/)** • **[Политика конфиденциальности]([https://github.io](https://anjysa.github.io/babydiary-privacy/))**
+👉 **[Открыть веб-дневник](https://anjysa.github.io/malyshday/)** • **[Политика конфиденциальности]((https://anjysa.github.io/babydiary-privacy/))**
 
 ---
 
